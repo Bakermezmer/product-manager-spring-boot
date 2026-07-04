@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Formulaire produit')}"></head>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container mt-5" style="max-width: 650px;">
+
+    <h2 class="mb-4"
+        th:text="${product.id == null ? 'Ajouter un produit' : 'Modifier un produit'}">
+        Formulaire produit
+    </h2>
+
+    <form th:action="@{/products/save}" th:object="${product}" method="post">
+
+        <input type="hidden" th:field="*{id}">
+
+        <div class="mb-3">
+            <label class="form-label">Nom du produit</label>
+
+            <input
+                    type="text"
+                    class="form-control"
+                    th:field="*{name}"
+                    th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+            >
+
+            <div class="invalid-feedback" th:errors="*{name}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Prix</label>
+
+            <input
+                    type="number"
+                    step="0.01"
+                    class="form-control"
+                    th:field="*{price}"
+                    th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''"
+            >
+
+            <div class="invalid-feedback" th:errors="*{price}"></div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Quantité</label>
+
+            <input
+                    type="number"
+                    class="form-control"
+                    th:field="*{quantity}"
+                    th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid' : ''"
+            >
+
+            <div class="invalid-feedback" th:errors="*{quantity}"></div>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Enregistrer
+        </button>
+
+        <a th:href="@{/products}" class="btn btn-secondary">
+            Annuler
+        </a>
+
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

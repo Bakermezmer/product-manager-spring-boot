@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{fragments/layout :: head('Liste des produits')}"></head>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Liste des produits</h2>
+
+        <a sec:authorize="hasRole('ADMIN')"
+           th:href="@{/products/new}"
+           class="btn btn-success">
+            Ajouter un produit
+        </a>
+    </div>
+
+    <!-- Recherche -->
+    <form th:action="@{/products}" method="get" class="row mb-4">
+
+        <div class="col-md-6">
+            <input
+                    type="text"
+                    name="keyword"
+                    class="form-control"
+                    placeholder="Rechercher un produit par nom..."
+                    th:value="${keyword}"
+            >
+        </div>
+
+        <div class="col-md-6">
+            <button type="submit" class="btn btn-primary">
+                Rechercher
+            </button>
+
+            <a th:href="@{/products}" class="btn btn-secondary">
+                Réinitialiser
+            </a>
+        </div>
+
+    </form>
+
+    <!-- Tableau des produits -->
+    <table class="table table-bordered table-hover">
+
+        <thead class="table-dark">
+        <tr>
+            <th>ID</th>
+            <th>Nom</th>
+            <th>Prix</th>
+            <th>Quantité</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="product : ${listProducts}">
+            <td th:text="${product.id}"></td>
+            <td th:text="${product.name}"></td>
+            <td th:text="${product.price} + ' DH'"></td>
+            <td th:text="${product.quantity}"></td>
+
+            <!-- Actions visibles uniquement pour ADMIN -->
+            <td sec:authorize="hasRole('ADMIN')">
+
+                <a th:href="@{/products/edit/{id}(id=${product.id})}"
+                   class="btn btn-warning btn-sm">
+                    Modifier
+                </a>
+
+                <form th:action="@{/products/delete/{id}(id=${product.id})}"
+                      method="post"
+                      style="display: inline">
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Voulez-vous vraiment supprimer ce produit ?')">
+                        Supprimer
+                    </button>
+
+                </form>
+            </td>
+
+            <!-- Texte visible pour USER -->
+            <td sec:authorize="!hasRole('ADMIN')">
+                Consultation uniquement
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(listProducts)}">
+            <td colspan="5" class="text-center">
+                Aucun produit trouvé.
+            </td>
+        </tr>
+
+        </tbody>
+
+    </table>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
